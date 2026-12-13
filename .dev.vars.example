@@ -1,0 +1,17 @@
+# 本地开发密钥（wrangler dev 会自动加载 .dev.vars；生产用 wrangler secret put 注入）
+# 32 字节 base64（示例值仅用于本地，禁止用于生产）
+MASTER_KEY=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+# 密钥轮换时的上一版本（可选）
+MASTER_KEY_PREVIOUS=
+# 管理端会话 JWT 签名密钥，至少 32 字符
+ADMIN_JWT_SECRET=local-dev-jwt-secret-please-change-32chars
+# IP 哈希盐
+IP_SALT=local-dev-ip-salt
+
+# 统一认证 OAuth2（客户端密钥只存在于 Worker Secret）
+OAUTH_CLIENT_ID=replace-with-client-id
+OAUTH_CLIENT_SECRET=replace-with-client-secret
+OAUTH_REDIRECT_URI=http://localhost:8787/auth/callback
+OAUTH_AUTHORIZE_URL=https://cloud.hopex.top/account/authorize.php
+OAUTH_TOKEN_URL=https://cloud.hopex.top/account/api/token.php
+OAUTH_USERINFO_URL=https://cloud.hopex.top/account/api/userinfo.php

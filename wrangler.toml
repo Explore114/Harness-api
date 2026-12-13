@@ -1,0 +1,188 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "ai-relay-station"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# 可选：分析引擎指标（PRD 5.1），未开通账号时可留空
+# [[analytics_engine_datasets]]
+# binding = "METRICS"
+
+[vars]
+APP_ENV = "development"
+APP_VERSION = "1.0.0"
+# 管理端 CORS 白名单，多个用逗号分隔；为空时仅允许同源
+ADMIN_ORIGIN = "http://localhost:8787"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-relay-station"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[kv_namespaces]]
+binding = "KV_STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[[r2_buckets]]
+binding = "LOG_BUCKET"
+bucket_name = "ai-relay-logs"
+
+[[queues.producers]]
+binding = "QUEUE_SYNC"
+queue = "relay-sync"
+
+[[queues.producers]]
+binding = "QUEUE_CHECKIN"
+queue = "relay-checkin"
+
+[[queues.producers]]
+binding = "QUEUE_ACCOUNTING"
+queue = "relay-accounting"
+
+[[queues.producers]]
+binding = "QUEUE_ARCHIVE"
+queue = "relay-archive"
+
+[[queues.consumers]]
+queue = "relay-sync"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "relay-dlq"
+
+[[queues.consumers]]
+queue = "relay-checkin"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "relay-dlq"
+
+[[queues.consumers]]
+queue = "relay-accounting"
+max_batch_size = 20
+max_batch_timeout = 5
+max_retries = 5
+dead_letter_queue = "relay-dlq"
+
+[[queues.consumers]]
+queue = "relay-archive"
+max_batch_size = 1
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "relay-dlq"
+
+[[durable_objects.bindings]]
+name = "ROUTER_DO"
+class_name = "RouterDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RouterDurableObject"]
+
+# 每日 16:00 UTC = 北京时间 00:00，用于签到 fan-out 与日志归档投递
+[triggers]
+crons = ["0 16 * * *"]
+
+[observability]
+enabled = true
+
+# ---------------------------------------------------------------------------
+# staging 环境（独立资源，ID 全部为占位符，部署前替换）
+# ---------------------------------------------------------------------------
+[env.staging]
+name = "ai-relay-station-staging"
+
+[env.staging.vars]
+APP_ENV = "staging"
+APP_VERSION = "1.0.0"
+ADMIN_ORIGIN = "https://staging-admin.example.com"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "ai-relay-station-staging"
+database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+
+[[env.staging.kv_namespaces]]
+binding = "KV_STATE"
+id = "REPLACE_WITH_STAGING_KV_NAMESPACE_ID"
+
+[[env.staging.r2_buckets]]
+binding = "LOG_BUCKET"
+bucket_name = "ai-relay-logs-staging"
+
+[[env.staging.queues.producers]]
+binding = "QUEUE_SYNC"
+queue = "relay-sync-staging"
+
+[[env.staging.queues.producers]]
+binding = "QUEUE_CHECKIN"
+queue = "relay-checkin-staging"
+
+[[env.staging.queues.producers]]
+binding = "QUEUE_ACCOUNTING"
+queue = "relay-accounting-staging"
+
+[[env.staging.queues.producers]]
+binding = "QUEUE_ARCHIVE"
+queue = "relay-archive-staging"
+
+[[env.staging.durable_objects.bindings]]
+name = "ROUTER_DO"
+class_name = "RouterDurableObject"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["RouterDurableObject"]
+
+[env.staging.triggers]
+crons = ["0 16 * * *"]
+
+# ---------------------------------------------------------------------------
+# production 环境（独立资源，ID 全部为占位符，部署前替换）
+# ---------------------------------------------------------------------------
+[env.production]
+name = "ai-relay-station-production"
+
+[env.production.vars]
+APP_ENV = "production"
+APP_VERSION = "1.0.0"
+ADMIN_ORIGIN = "https://admin.example.com"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "ai-relay-station-production"
+database_id = "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID"
+
+[[env.production.kv_namespaces]]
+binding = "KV_STATE"
+id = "REPLACE_WITH_PRODUCTION_KV_NAMESPACE_ID"
+
+[[env.production.r2_buckets]]
+binding = "LOG_BUCKET"
+bucket_name = "ai-relay-logs-production"
+
+[[env.production.queues.producers]]
+binding = "QUEUE_SYNC"
+queue = "relay-sync-production"
+
+[[env.production.queues.producers]]
+binding = "QUEUE_CHECKIN"
+queue = "relay-checkin-production"
+
+[[env.production.queues.producers]]
+binding = "QUEUE_ACCOUNTING"
+queue = "relay-accounting-production"
+
+[[env.production.queues.producers]]
+binding = "QUEUE_ARCHIVE"
+queue = "relay-archive-production"
+
+[[env.production.durable_objects.bindings]]
+name = "ROUTER_DO"
+class_name = "RouterDurableObject"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["RouterDurableObject"]
+
+[env.production.triggers]
+crons = ["0 16 * * *"]
